@@ -27,7 +27,7 @@ All plugin settings paths below start at **Settings → Canvas Enhance**. The fo
 Zoom out to identify cards by large titles; zoom back in to restore their contents.
 
 1. Enable **Basic → Overview mode**.
-2. Zoom below the threshold. File cards show their file name or first-line heading. Text cards show their first Markdown heading, or their first line when no heading is present.
+2. Zoom below the threshold. Image cards keep their image previews. Other file cards show their file name or first-line heading. Text cards show their first Markdown heading, or their first line when no heading is present.
 3. Zoom above the threshold to restore normal cards. Titles follow node colors, and group labels stay readable.
 
 | Setting | Purpose | Default |

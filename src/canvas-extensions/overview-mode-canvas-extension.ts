@@ -7,12 +7,13 @@ const TEXT_CLASS = 'ce-overview-text'
 const MIN_FONT_SIZE = 6
 const MAX_GROUP_LABEL_SCALE = 4
 const CARD_PADDING = 8
+const IMAGE_FILE_PATTERN = /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i
 
 export default class OverviewModeCanvasExtension extends CanvasExtension {
   isEnabled() { return 'overviewModeFeatureEnabled' as const }
 
   private overlayEls = new Map<CanvasNode, HTMLElement>()
-  private titleCache = new Map<CanvasNode, string>()
+  private titleCache = new Map<CanvasNode, Promise<string | null>>()
   private activeCanvases = new Set<HTMLElement>()
   private rafIds = new Map<HTMLElement, number>()
   private pendingRefit = new Set<CanvasNode>()
@@ -165,9 +166,10 @@ export default class OverviewModeCanvasExtension extends CanvasExtension {
     const nodeData = node.getData()
     if (nodeData.type === 'group' || nodeData.type === 'link') return
 
-    const title = await this.getTitle(node)
-    // The node may have been removed or the canvas deactivated while awaiting the title
-    if (!node.canvas.nodes.has(node.id)) return
+    const request = this.getTitle(node)
+    const title = await request
+    // Changes invalidate the cached request, including a file replaced by an image.
+    if (this.titleCache.get(node) !== request || node.canvas.nodes.get(node.id) !== node) return
     if (!this.activeCanvases.has(node.canvas.wrapperEl)) return
 
     if (!title) {
@@ -207,10 +209,16 @@ export default class OverviewModeCanvasExtension extends CanvasExtension {
     overlay.classList.add('ce-overview-colored')
   }
 
-  private async getTitle(node: CanvasNode): Promise<string | null> {
+  private getTitle(node: CanvasNode): Promise<string | null> {
     const cached = this.titleCache.get(node)
-    if (cached !== undefined) return cached || null
+    if (cached !== undefined) return cached
 
+    const request = this.readTitle(node)
+    this.titleCache.set(node, request)
+    return request
+  }
+
+  private async readTitle(node: CanvasNode): Promise<string | null> {
     const nodeData = node.getData()
     let title: string | null = null
 
@@ -220,6 +228,7 @@ export default class OverviewModeCanvasExtension extends CanvasExtension {
       title = (typeof header === 'string' ? header.trim() : '') || this.extractFirstHeading(textData.text ?? node.child?.data ?? '')
     } else if (nodeData.type === 'file') {
       const fileData = nodeData as CanvasFileNodeData
+      if (IMAGE_FILE_PATTERN.test(fileData.file ?? '')) return null
       const mode = this.plugin.settings.getSetting('overviewModeFileNodeTitle')
 
       if (mode === 'filename' || !fileData.file?.endsWith('.md')) {
@@ -239,7 +248,6 @@ export default class OverviewModeCanvasExtension extends CanvasExtension {
       }
     }
 
-    this.titleCache.set(node, title ?? '')
     return title
   }
 

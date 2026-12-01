@@ -43,9 +43,10 @@ Enable the features you need in settings. The plugin interface supports **Englis
 
 https://github.com/user-attachments/assets/5a87278b-2d0e-4ab1-8bb0-7b85d7193645
 
-Zoom out and nodes become unreadable. Overview Mode automatically replaces card content with large titles:
+Zoom out and nodes become unreadable. Overview Mode keeps images visible and makes card titles easier to read:
 
-- **File nodes** show filename or first heading
+- **Image cards** keep their image previews
+- **Other file nodes** show filename or first heading
 - **Text nodes** show the first Markdown heading (`# Title`)
 - **Group labels** scale up to stay readable
 - Zoom back in past the threshold and everything restores automatically

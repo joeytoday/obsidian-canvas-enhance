@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.en.md) · [简体中文](CHANGELOG.md)
 
+## 1.0.14
+
+- Image cards keep their previews when zooming out into overview mode, while text and other file cards continue to show large titles.
+- Fixed stale titles reappearing over images after replacing a file card with an image.
+
 ## 1.0.13
 
 - Mind maps infer parent-child relationships from single-headed arrows and reverse them when the arrow reverses. Arrowless, double-headed, and explicitly ordinary connections do not define a hierarchy.
